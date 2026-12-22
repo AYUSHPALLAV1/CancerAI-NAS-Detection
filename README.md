@@ -21,11 +21,11 @@
 
 ## 🎯 Project Overview
 
-This project implements a **state-of-the-art cancer detection pipeline** that combines:
+This project implements a **research prototype for image classification** that combines:
 
 - **AutoML / Neural Architecture Search (NAS)** — automatically discovers the optimal CNN architecture from a 15-configuration search space
 - **Deep Learning (PyTorch CNN)** — custom 4-block convolutional network optimized by NAS
-- **Grad-CAM Explainable AI** — visual attention heatmaps showing exactly which tissue regions drove the prediction
+- **Grad-CAM Explainable AI** — approximate maps of model sensitivity, without clinical localization guarantees
 - **Premium React UI** — real-time analysis with confidence rings, history panel, and interactive results
 
 ### 🩺 Supported Cancer Classes
@@ -213,3 +213,7 @@ MIT License — see [LICENSE](LICENSE) for details.
 <div align="center">
 Built with ❤️ using PyTorch · AutoML · Grad-CAM XAI · React
 </div>
+
+## Evaluation boundary
+
+The training script uses an 80/20 random image split. Patient separation and independent test performance are unverified. Group images by patient before splitting, freeze the chosen model and evaluate on a separate test cohort before making generalization claims.
