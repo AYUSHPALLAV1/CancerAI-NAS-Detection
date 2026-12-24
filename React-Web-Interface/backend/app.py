@@ -236,18 +236,11 @@ def get_key_factors(diagnosis, confidence):
 
 # Load your model with the exact configuration from training
 def load_model():
-    # Use the exact path where your model is located
-    model_path = 'lung_colon_cancer_nas_model_20250918_120553.pth'
-    
-    # Verify the file exists
-    if not os.path.exists(model_path):
-        # Try absolute path
-        absolute_path = r'E:\MyMLprojects\Capstone-project\lung-cancer-detection-web\backend\lung_colon_cancer_nas_model_20250918_120553.pth'
-        if os.path.exists(absolute_path):
-            model_path = absolute_path
-        else:
-            raise FileNotFoundError(f"Model file not found at: {model_path} or {absolute_path}")
-    
+    model_path = os.environ.get("CANCERAI_MODEL_PATH") or os.path.join(
+        os.path.dirname(__file__), "lung_colon_cancer_nas_model_20250918_120553.pth")
+    if not os.path.isfile(model_path):
+        raise FileNotFoundError("Configure CANCERAI_MODEL_PATH")
+
     print(f"Loading model from: {model_path}")
     print(f"File exists: {os.path.exists(model_path)}")
     print(f"File size: {os.path.getsize(model_path) / (1024*1024):.2f} MB")
@@ -325,7 +318,7 @@ def home():
     return jsonify({
         'message': 'Lung and Colon Cancer Detection API',
         'status': 'active' if MODEL_LOADED else 'demo_mode',
-        'model_accuracy': '99.04% (validation)',
+        'model_accuracy': None,
         'model_loaded': MODEL_LOADED,
         'classes': [CLASS_NAME_MAP.get(cls, cls) for cls in class_names]
     })
@@ -337,7 +330,7 @@ def predict():
             return jsonify({
                 'error': 'Model not loaded. Please check server logs.',
                 'demo_mode': True
-            }), 500
+            }), 503
             
         if 'image' not in request.files:
             return jsonify({'error': 'No image provided'}), 400
@@ -395,7 +388,7 @@ def predict():
                 'original_diagnosis': predicted_class,
                 'diagnosis_type': diagnosis_type,
                 'message': f'Predicted: {human_readable_predicted} ({diagnosis_type}) with {confidence.item() * 100:.2f}% confidence',
-                'model_accuracy': '99.04%'
+                'model_accuracy': None
             })
     
     except Exception as e:
@@ -411,7 +404,7 @@ def predict_with_explanation():
             return jsonify({
                 'error': 'Model not loaded. Please check server logs.',
                 'demo_mode': True
-            }), 500
+            }), 503
             
         if 'image' not in request.files:
             return jsonify({'error': 'No image provided'}), 400
@@ -545,7 +538,7 @@ def model_info():
     """Endpoint to get model information"""
     info = {
         'model_name': 'NAS-Optimized Cancer Detection Model',
-        'validation_accuracy': '99.04%',
+        'validation_accuracy': None,
         'model_loaded': MODEL_LOADED,
         'classes': [CLASS_NAME_MAP.get(cls, cls) for cls in class_names],
         'original_classes': class_names,
@@ -592,7 +585,6 @@ if __name__ == '__main__':
     if MODEL_LOADED:
         print("✅ Model loaded successfully!")
         print(f"📊 Classes: {[CLASS_NAME_MAP.get(cls, cls) for cls in class_names]}")
-        print(f"🎯 Validation Accuracy: 99.04%")
         print("🔧 Mode: REAL PREDICTIONS")
         print("🧠 Explainable AI: ENABLED (Grad-CAM + Textual Explanations)")
     else:
@@ -609,4 +601,4 @@ if __name__ == '__main__':
     print("\n🚀 Server running on http://localhost:5000")
     print("=" * 60)
     
-    app.run(debug=True, port=5000, host='0.0.0.0')
+    app.run(debug=False, port=5000, host='127.0.0.1')
