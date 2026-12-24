@@ -215,3 +215,9 @@ Built with ❤️ using PyTorch · AutoML · Grad-CAM XAI · React
 ## Evaluation boundary
 
 The training script uses an 80/20 random image split. Patient separation and independent test performance are unverified. Group images by patient before splitting, freeze the chosen model and evaluate on a separate test cohort before making generalization claims.
+
+## CPU inference check
+
+From React-Web-Interface/backend install CPU torch and torchvision plus flask flask-cors opencv-python-headless and pillow. Run `python check_inference.py`. The test compares all five API scores with direct inference using temporary random weights and a generated PNG. It measures no clinical performance.
+
+For local research set `$env:CANCERAI_MODEL_PATH = 'C:\models\your-trained-model.pth'` in PowerShell before running `python app.py`. Use only a trusted compatible checkpoint. Without one the prediction service returns HTTP 503. The development server listens on loopback.
