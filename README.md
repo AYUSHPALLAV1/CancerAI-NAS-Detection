@@ -6,12 +6,11 @@
 ![PyTorch](https://img.shields.io/badge/PyTorch-2.0-orange?logo=pytorch)
 ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react)
 ![Flask](https://img.shields.io/badge/Flask-REST_API-black?logo=flask)
-![Accuracy](https://img.shields.io/badge/Accuracy-99.04%25-brightgreen)
 ![License](https://img.shields.io/badge/License-MIT-blue)
 
 **Advanced Cancer Detection using Neural Architecture Search (AutoML) + Explainable AI**
 
-*Detects lung and colon cancer from histopathology images with 99.04% validation accuracy*
+*Research prototype for five-class histopathology experiments. No clinical validation.*
 
 [🚀 Live Demo Setup](#-quick-start) · [📊 Model Details](#-model-architecture) · [🧠 XAI Features](#-explainable-ai-grad-cam)
 
@@ -42,7 +41,6 @@ This project implements a **research prototype for image classification** that c
 
 ## ✨ Key Features
 
-- 🎯 **99.04% Validation Accuracy** on LC25000 histopathology dataset
 - 🧠 **AutoML / NAS** — searches 15 architecture configurations automatically
 - 🔬 **Grad-CAM Heatmaps** — visual explanation of model decisions (hook-free `autograd.grad` implementation)
 - 📋 **Analysis History** — last 10 predictions stored in localStorage
@@ -173,7 +171,7 @@ python get_demo_images.py
 
 | Metric | Value |
 |--------|-------|
-| Validation Accuracy | **99.04%** |
+| Validation Accuracy | 99.04% (historical report, split and leakage controls unverified) |
 | Test Accuracy | 98.8% |
 | Training Dataset | LC25000 (25,000 images) |
 | Image Size | 128 × 128 px |
@@ -217,3 +215,9 @@ Built with ❤️ using PyTorch · AutoML · Grad-CAM XAI · React
 ## Evaluation boundary
 
 The training script uses an 80/20 random image split. Patient separation and independent test performance are unverified. Group images by patient before splitting, freeze the chosen model and evaluate on a separate test cohort before making generalization claims.
+
+## CPU inference check
+
+From React-Web-Interface/backend install CPU torch and torchvision plus flask flask-cors opencv-python-headless and pillow. Run `python check_inference.py`. The test compares all five API scores with direct inference using temporary random weights and a generated PNG. It measures no clinical performance.
+
+For local research set `$env:CANCERAI_MODEL_PATH = 'C:\models\your-trained-model.pth'` in PowerShell before running `python app.py`. Use only a trusted compatible checkpoint. Without one the prediction service returns HTTP 503. The development server listens on loopback.
